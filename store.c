@@ -143,7 +143,48 @@ int deduct_stock(Product *product, int quantity, int *total_cost){
     }
     return 1;
 }
+int get_cart_item_quantity(Cart *cart, char *product_id){
+    if(cart == NULL || product_id == NULL){
+        return 0;
+    }
+    CartItem *current = cart->item_head;
+    while(current != NULL){
+        if(strcmp(current->product_id, product_id)==0){
+            return current->quantity;
+        }
+        current = current->next;
+    }
+    return 0;
+}
 
+int process_add(Store *store, char *cart_id, char *product_id, int quantity, int *total_quantity){
+    if(store == NULL || cart_id == NULL || product_id == NULL || quantity<=0 || total_quantity == NULL){ //傳入參數不正確
+        return -2; 
+    }
+    Cart *cart = find_cart(store, cart_id);
+    if(cart==NULL){ //cart不存在或名稱錯誤
+        return 0; 
+    }
+    Product *product = find_product(store->product_head, product_id);
+    if(product == NULL){ //商品不存在或名稱錯誤
+        return -1;
+    }
+    add_cart_item(cart, product_id, quantity);
+    *total_quantity = get_cart_item_quantity(cart, product_id);
+    return 1; //執行成功
+
+}
+
+int process_cart(Store *store, char *cart_id){
+    if(store == NULL || cart_id == NULL){
+        return 0;
+    }
+    Cart *cart = create_cart(store, cart_id);
+    if(cart == NULL){
+        return 0;
+    }
+    return 1;
+}
 void init_store(Store *store){
     if(store == NULL){
         return;

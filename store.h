@@ -75,10 +75,10 @@ Cart *create_cart(Store *store, char *cart_id);
 Cart *find_cart(Store *store, char *cart_id);
 Product *find_product(Product *head, char *id);
 
-
+int get_cart_item_quantity(Cart *cart, char *product_id);
 int deduct_stock(Product *product, int quantity, int *total_cost);
-
-
+int process_add(Store *store, char *cart_id, char *product_id, int quantity, int *total_quantity);
+int process_cart(Store *store, char *cart_id);
 
 
 #endif;

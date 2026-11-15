@@ -1,6 +1,7 @@
 #ifndef STORE_H
 #define STORE_H
 
+
 #include<stdio.h>
 #include<stdlib.h>
 #include<string.h>
@@ -79,6 +80,6 @@ int get_cart_item_quantity(Cart *cart, char *product_id);
 int deduct_stock(Product *product, int quantity, int *total_cost);
 int process_add(Store *store, char *cart_id, char *product_id, int quantity, int *total_quantity);
 int process_cart(Store *store, char *cart_id);
-
-
+int process_price(Store *store, char *product_id, int price);
+int process_promotion(Store *store, char *product_a, int quantity, char *product_b, int percent);
 #endif;

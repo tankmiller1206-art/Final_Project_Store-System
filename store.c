@@ -159,7 +159,7 @@ int get_cart_item_quantity(Cart *cart, char *product_id){
 
 int process_add(Store *store, char *cart_id, char *product_id, int quantity, int *total_quantity){
     if(store == NULL || cart_id == NULL || product_id == NULL || quantity<=0 || total_quantity == NULL){ //傳入參數不正確
-        return -2; 
+        return -1; 
     }
     Cart *cart = find_cart(store, cart_id);
     if(cart==NULL){ //cart不存在或名稱錯誤
@@ -167,7 +167,7 @@ int process_add(Store *store, char *cart_id, char *product_id, int quantity, int
     }
     Product *product = find_product(store->product_head, product_id);
     if(product == NULL){ //商品不存在或名稱錯誤
-        return -1;
+        return 0;
     }
     add_cart_item(cart, product_id, quantity);
     *total_quantity = get_cart_item_quantity(cart, product_id);
@@ -183,6 +183,45 @@ int process_cart(Store *store, char *cart_id){
     if(cart == NULL){
         return 0;
     }
+    return 1;
+}
+int process_price(Store *store, char *product_id, int price){
+    if(store == NULL || product_id == NULL){
+        return -1;
+    }
+    if(price>10000 || price<=0){
+        return -1;
+    }
+    Product *product = find_product(store->product_head, product_id);
+    if(product == NULL){
+        return 0;
+    }
+    product->price = price;
+    return 1;
+}
+int process_promotion(Store *store, char *product_a, int quantity, char *product_b, int percent){
+    if(store == NULL){
+        return -1;
+    }
+    if(product_a == NULL || product_b == NULL){
+        return -1;
+    }
+    if(quantity>100 || quantity<=0 || percent>99 || percent<1 ){
+        return -1;
+    }
+    Product *product_A = find_product(store->product_head, product_a);
+    Product *product_B = find_product(store->product_head, product_b);
+    if(product_A == product_B){
+        return -1;
+    }
+    if(product_A == NULL || product_B == NULL){
+        return 0;
+    }
+    store->promotion.active = 1;
+    strcpy(store->promotion.product_a, product_a);
+    strcpy(store->promotion.product_b, product_b);
+    store->promotion.quantity = quantity;
+    store->promotion.percent = percent;
     return 1;
 }
 void init_store(Store *store){

@@ -224,6 +224,18 @@ int process_promotion(Store *store, char *product_a, int quantity, char *product
     store->promotion.percent = percent;
     return 1;
 }
+int process_import(Store *store, char* filename, int *import_count){
+    if(store == NULL || filename == NULL || import_count == NULL){
+        return -1;
+    }
+    FILE *fp = fopen(filename, "r");
+    if(fp == NULL){
+        return 0;
+    }
+    //讀取內容
+    fclose(fp);
+}
+
 void init_store(Store *store){
     if(store == NULL){
         return;

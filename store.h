@@ -82,4 +82,5 @@ int process_add(Store *store, char *cart_id, char *product_id, int quantity, int
 int process_cart(Store *store, char *cart_id);
 int process_price(Store *store, char *product_id, int price);
 int process_promotion(Store *store, char *product_a, int quantity, char *product_b, int percent);
+int process_import(Store *store, char* filename, int *import_count);
 #endif;

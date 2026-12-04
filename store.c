@@ -1,11 +1,12 @@
 #include "store.h"
 
-void add_batch(Product *product, int batch_id,
+int add_batch(Product *product, int batch_id,
                 int quantity, int unit_cost)
 {
     Batch *new_batch = malloc(sizeof(Batch));
-    if(new_batch == NULL){
-        return;
+    if(product == NULL || batch_id <= 0 || quantity <= 0 ||
+       unit_cost <= 0 || new_batch==NULL){
+        return 0;
     }
     new_batch -> batch_id = batch_id;
     new_batch -> quantity = quantity;
@@ -19,6 +20,7 @@ void add_batch(Product *product, int batch_id,
         product -> batch_tail -> next = new_batch;
         product -> batch_tail = new_batch;
     }
+    return 1;
 
                 }
 void add_cart_item(Cart *cart, char *product_id, int quantity){
@@ -228,12 +230,61 @@ int process_import(Store *store, char* filename, int *import_count){
     if(store == NULL || filename == NULL || import_count == NULL){
         return -1;
     }
+    *import_count = 0;
     FILE *fp = fopen(filename, "r");
     if(fp == NULL){
         return 0;
     }
+    char line[129];
+    while(fgets(line,sizeof(line),fp)!=NULL){
+        line[strcspn(line,"\n")] = '\0';
+        char *p1 = strstr(line,"###");
+        if(p1 == NULL) {
+            fclose(fp);
+            return -2;
+        }
+        *p1 = '\0';
+        char *p2 = strstr(p1+3,"@@@");
+        if(p2 == NULL){
+            fclose(fp);
+            return -2; 
+        } 
+        *p2 = '\0';
+        char *p3 = strstr(p2+3,"&&&");
+        if(p3 == NULL){
+            fclose(fp);
+            return -2;
+        }
+        *p3 = '\0';
+        char *product_id = line;
+        char *product_name = p1+3;
+        int quantity = atoi(p2+3);
+        int unit_cost = atoi(p3+3);
+
+        Product *product = find_product(store->product_head,product_id);
+        if(product == NULL){
+            Product *new_product = create_product(product_id,product_name);
+            if(new_product == NULL){
+                fclose(fp);
+                return -2;
+            }else{
+                append_product(&store->product_head, new_product);
+                product = new_product;
+
+            }
+        }
+        if(add_batch(product, store->next_batch_id, quantity,unit_cost)==0){
+            fclose(fp);
+            return -2;
+        }
+        store->next_batch_id++;
+        (*import_count)++;
+        
+
+    }
     //讀取內容
     fclose(fp);
+    return 1;
 }
 
 void init_store(Store *store){

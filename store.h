@@ -60,7 +60,7 @@ typedef struct CartItem {
     CartItem *next;
 } CartItem;
 
-void add_batch(Product *product, int batch_id,
+int add_batch(Product *product, int batch_id,
     int quantity, int unit_cost);
 void add_cart_item(Cart *cart, char *product_id, int quantity);
 Product *create_product(char *id, char *name);
@@ -77,10 +77,13 @@ Cart *find_cart(Store *store, char *cart_id);
 Product *find_product(Product *head, char *id);
 
 int get_cart_item_quantity(Cart *cart, char *product_id);
+int get_product_stock(Product *product);
 int deduct_stock(Product *product, int quantity, int *total_cost);
 int process_add(Store *store, char *cart_id, char *product_id, int quantity, int *total_quantity);
 int process_cart(Store *store, char *cart_id);
 int process_price(Store *store, char *product_id, int price);
 int process_promotion(Store *store, char *product_a, int quantity, char *product_b, int percent);
 int process_import(Store *store, char* filename, int *import_count);
+
+
 #endif;

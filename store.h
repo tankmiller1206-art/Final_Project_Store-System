@@ -84,6 +84,6 @@ int process_cart(Store *store, char *cart_id);
 int process_price(Store *store, char *product_id, int price);
 int process_promotion(Store *store, char *product_a, int quantity, char *product_b, int percent);
 int process_import(Store *store, char* filename, int *import_count);
-
-
+int process_query(Store *store, char *product_id);
+int get_product_stock_value(Product *product);
 #endif;

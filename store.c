@@ -286,6 +286,27 @@ int process_import(Store *store, char* filename, int *import_count){
     fclose(fp);
     return 1;
 }
+int process_report(Store *store){
+    if(store == NULL){
+        return -1;
+    }
+    printf("REPORT\n");
+    Product *temp = store->product_head;
+    while(temp!=NULL){
+        int stock = get_product_stock(temp);
+        int value = get_product_stock_value(temp);
+        if(stock>0){
+            printf("%s stock=%d value=%d\n",temp->id,stock,value);
+        }
+        temp = temp->next;
+    }
+    printf("REVENUE %d\n", store->revenue);
+    printf("COGS %d\n", store->cogs);
+    printf("GIFTCOST %d\n", store->gift_cost);
+    printf("PROFIT %d\n",
+       store->revenue - store->cogs - store->gift_cost);
+       return 1;
+}
 
 void init_store(Store *store){
     if(store == NULL){
@@ -375,4 +396,52 @@ void free_store(Store *store){
     store->product_head = NULL;
     store->cart_head = NULL;
     
+}
+
+int get_product_stock(Product *product){
+    if(product == NULL){
+        return 0;
+    }
+    int total = 0;
+    Batch *temp = product->batch_head;
+    while(temp!=NULL){
+        total += temp->quantity;
+        temp = temp->next;
+    }
+    return total;
+}
+int get_product_stock_value(Product *product){
+    if(product == NULL){
+        return 0;
+    }
+    int total = 0;
+    Batch *temp = product->batch_head;
+    while(temp!=NULL){
+        total += temp->quantity* temp->unit_cost;
+        temp = temp->next;
+    }
+    return total;
+}
+int process_query(Store *store, char *product_id){
+    if(store==NULL || product_id==NULL){
+        return -1;
+    }
+    Product *product = find_product(store->product_head, product_id);
+    if(product == NULL){
+        return 0;
+    }
+    int total = get_product_stock(product);
+    if(product->price == -1){
+    printf("QUERY %s %s price=none stock=%d\n",
+           product->id, product->name, total);
+    }else{
+        printf("QUERY %s %s price=%d stock=%d\n",
+           product->id, product->name, product->price, total);
+        }
+    Batch *temp = product->batch_head;
+    while(temp != NULL){
+        printf("#%d qty=%d cost=%d\n",temp->batch_id,temp->quantity,temp->unit_cost);
+        temp = temp->next;
+    }
+    return 1;
 }

@@ -62,7 +62,7 @@ typedef struct Store {
 } Store;
 int add_batch(Product *product, int batch_id,
     int quantity, int unit_cost);
-void add_cart_item(Cart *cart, char *product_id, int quantity);
+int add_cart_item(Cart *cart, char *product_id, int quantity);
 Product *create_product(char *id, char *name);
 
 void append_product(Product **head, Product *new_product);
@@ -89,5 +89,8 @@ int process_query(Store *store, char *product_id);
 int get_product_stock_value(Product *product);
 int check_cart(Store *store, Cart *cart, char *error_product_id);
 int check_checkout(Store *store, char *cart_id);
-
+int process_checkout(Store *store, char *cart_id);
+int process_report(Store *store);
+int process_save(Store *store, char *filename);
+int process_load(Store *store, char *filename);
 #endif

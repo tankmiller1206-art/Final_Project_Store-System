@@ -1,0 +1,3 @@
+P001###Coffee Beans@@@10&&&100
+P002###Green Tea@@@20&&&50
+P003###Black Tea@@@15&&&60

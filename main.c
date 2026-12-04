@@ -1,46 +1,144 @@
-
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "store.h"
 
-int main(){
 
+int main(){
     Store store;
     init_store(&store);
 
-    // 建立商品 P001
-    Product *p1 = create_product("P001", "Coffee Beans");
-    append_product(&store.product_head, p1);
+    char line[130];
 
-    add_batch(p1, store.next_batch_id++, 2, 100);
-    add_batch(p1, store.next_batch_id++, 4, 120);
+    while(fgets(line, sizeof(line), stdin) != NULL){
 
-    // 建立商品 P002
-    Product *p2 = create_product("P002", "Mug");
-    append_product(&store.product_head, p2);
+        // 移除換行符號
+        line[strcspn(line,"\n")] = '\0';
+        char command[20];// 解析指令
+        sscanf(line, "%s", command);
+        if(strcmp(command, "IMPORT") == 0){
+            // TODO
+            char filename[100];
+            int import_count =0;
+            sscanf(line, "%*s %99s", filename);
+            int result = process_import(&store, filename, &import_count);
+            if(result == 1){
+                printf("OK IMPORT %d\n", import_count);
+            }
+            else if(result == 0){
+                printf("ERR FILE_OPEN\n");
+            }
+        }
+        else if(strcmp(command, "PRICE") == 0){
+            // TODO
+            int price;
+            char id[16];
+            sscanf(line,"%*s %15s %d",id,&price);
+            int result = process_price(&store, id, price);
+            if(result==1){
+                printf("OK PRICE %s %d\n", id, price);
+            }else if(result==0){
+                printf("ERR NO_PRODUCT\n");
+            }
 
-    add_batch(p2, store.next_batch_id++, 4, 150);
+        }
+        else if(strcmp(command, "CART") == 0){
+            char cart_id[16];
+            sscanf(line, "%*s %15s", cart_id);
+            int result = process_cart(&store, cart_id);
+            if(result == 1){
+                printf("OK CART %s\n", cart_id);
+            }
+        }
+        else if(strcmp(command, "ADD") == 0){
+        char cart_id[16];
+        char product_id[16];
+        int quantity;
+        int total_quantity = 0;
 
-    // 設定售價
-    process_price(&store, "P001", 300);
-    process_price(&store, "P002", 250);
+        sscanf(line, "%*s %15s %15s %d",
+            cart_id, product_id, &quantity);
 
-    // 設定促銷：P001 買滿 3 個，P002 打 8 折
-    process_promotion(&store, "P001", 3, "P002", 80);
+        int result = process_add(
+            &store, cart_id, product_id, quantity, &total_quantity
+        );
 
-    // 建立購物車
-    create_cart(&store, "C1");
+        if(result == 1){
+            printf("OK ADD %s %s %d\n",
+                cart_id, product_id, total_quantity);
+        }
+        else if(result == 0){
+            printf("ERR NO_CART\n");
+        }
+        else if(result == -1){
+            printf("ERR NO_PRODUCT\n");
+        }
+        }
+        else if(strcmp(command, "CHECKOUT") == 0){
+        char cart_id[16];
+        sscanf(line, "%*s %15s", cart_id);
+        process_checkout(&store, cart_id);
+        }
+        else if(strcmp(command, "QUERY") == 0){
+        char product_id[16];
+        sscanf(line, "%*s %15s", product_id);
+        process_query(&store, product_id);
+        }
+        else if(strcmp(command, "REPORT") == 0){
+        process_report(&store);
+        }
+        else if(strcmp(command, "SAVE") == 0){
+        char filename[100];
 
-    add_cart_item(find_cart(&store, "C1"), "P001", 3);
-    add_cart_item(find_cart(&store, "C1"), "P002", 1);
+        sscanf(line, "%*s %99s", filename);
 
-    // 結帳
-    process_checkout(&store, "C1");
+        int result = process_save(&store, filename);
 
-    // 檢查剩餘庫存與累積金額
-    process_report(&store);
+        if(result == 1){
+            printf("OK SAVE\n");
+        }
+        else if(result == 0){
+            printf("ERR FILE_OPEN\n");
+        }
+        }
+        else if(strcmp(command, "QUIT") == 0){
+        printf("BYE\n");
+        free_store(&store);
+        return 0;
+        }
+        else if(strcmp(command, "LOAD") == 0){
+        char filename[100];
 
-    // 釋放記憶體
+        sscanf(line, "%*s %99s", filename);
+
+        int result = process_load(&store, filename);
+
+        if(result == 1){
+            printf("OK LOAD\n");
+        }
+        else if(result == 0){
+            printf("ERR FILE_OPEN\n");
+        }
+        }
+        else if(strcmp(command, "PROMO") == 0){
+        char product_a[16], product_b[16];
+        int quantity, percent;
+
+        sscanf(line, "%*s %15s %d %15s %d",
+            product_a, &quantity, product_b, &percent);
+
+        int result = process_promotion(
+            &store, product_a, quantity, product_b, percent
+        );
+
+        if(result == 1){
+            printf("OK PROMO\n");
+        }
+        }
+        // 根據指令呼叫對應函式
+
+    }
+
     free_store(&store);
 
     return 0;

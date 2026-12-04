@@ -25,15 +25,7 @@ typedef struct Product {
     struct Product *next;
 } Product;
 
-typedef struct Store {
-    Product *product_head;
-    Promotion promotion;
-    Cart *cart_head;
-    int revenue;
-    int cogs;
-    int gift_cost;
-    int next_batch_id;
-} Store;
+
 
 typedef struct Promotion {
     int active;
@@ -59,7 +51,15 @@ typedef struct CartItem {
     int quantity;
     CartItem *next;
 } CartItem;
-
+typedef struct Store {
+    Product *product_head;
+    Promotion promotion;
+    Cart *cart_head;
+    int revenue;
+    int cogs;
+    int gift_cost;
+    int next_batch_id;
+} Store;
 int add_batch(Product *product, int batch_id,
     int quantity, int unit_cost);
 void add_cart_item(Cart *cart, char *product_id, int quantity);
@@ -71,7 +71,8 @@ void init_store(Store *store);
 void free_products(Product *product);
 void free_store(Store *store);
 void free_carts(Cart *cart);
-
+void free_cart(Cart *cart);
+void remove_cart(Store *store,char *cart_id);
 Cart *create_cart(Store *store, char *cart_id);
 Cart *find_cart(Store *store, char *cart_id);
 Product *find_product(Product *head, char *id);
@@ -86,4 +87,7 @@ int process_promotion(Store *store, char *product_a, int quantity, char *product
 int process_import(Store *store, char* filename, int *import_count);
 int process_query(Store *store, char *product_id);
 int get_product_stock_value(Product *product);
-#endif;
+int check_cart(Store *store, Cart *cart, char *error_product_id);
+int check_checkout(Store *store, char *cart_id);
+
+#endif

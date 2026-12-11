@@ -1,3 +1,10 @@
-P001###Coffee Beans@@@10&&&100
-P002###Green Tea@@@20&&&50
-P003###Black Tea@@@15&&&60
+P001###Mechanical Keyboard@@@10&&&1200
+P001###Mechanical Keyboard@@@5&&&1250
+P001###Mechanical Keyboard@@@8&&&1180
+P001###Mechanical Keyboard@@@12&&&1220
+P002###Gaming Mouse@@@20&&&650
+P002###Gaming Mouse@@@12&&&680
+P002###Gaming Mouse@@@7&&&620
+P003###Wireless Mouse@@@15&&&450
+P003###Wireless Mouse@@@10&&&480
+P003###Wireless Mouse@@@5&&&430

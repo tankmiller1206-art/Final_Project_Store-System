@@ -135,6 +135,9 @@ int main(){
             printf("OK PROMO\n");
         }
         }
+        else if(strcmp(command, "STOCK") == 0){
+    process_stock(&store);
+}
         // 根據指令呼叫對應函式
 
     }

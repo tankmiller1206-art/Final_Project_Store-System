@@ -484,3 +484,48 @@ int check_cart(Store *store, Cart *cart, char *error_product_id){
     return 1;
 }
 
+
+int process_stock(Store *store){
+    if(store == NULL){
+        return 0;
+    }
+    int total_products = 0;
+    int total_stock = 0;
+    Product *p = store->product_head;
+    while(p != NULL){
+        // 計算目前商品庫存
+        int stock = get_product_stock(p);
+        // 印出商品資訊
+        printf("\nProduct: %s\n", p->id);
+        printf("Name: %s\n", p->name);
+        if(p->price == -1){
+            printf("Price: Not Set\n");
+        }else{
+            printf("Price: %d\n", p->price);
+        }
+        printf("Total Stock: %d\n", stock);
+        // 印出 Batch 資訊
+        Batch *b = p->batch_head;
+        printf("  Batch ID    Quantity    Unit Cost\n");
+        while(b != NULL){
+            printf("  %-12d %-11d %d\n",
+                b->batch_id,
+                b->quantity,
+                b->unit_cost
+            );
+
+            b = b->next;
+        }
+        // 更新全店統計
+        total_products++;
+        total_stock += stock;
+        p = p->next;
+    }
+    // 印出全店統計
+    printf("\n====================================\n");
+    printf("Total Products: %d\n", total_products);
+    printf("Total Stock Units: %d\n", total_stock);
+    printf("====================================\n");
+
+    return 1;
+}

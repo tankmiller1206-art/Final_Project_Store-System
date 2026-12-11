@@ -93,4 +93,6 @@ int process_checkout(Store *store, char *cart_id);
 int process_report(Store *store);
 int process_save(Store *store, char *filename);
 int process_load(Store *store, char *filename);
+
+int process_stock(Store *store);
 #endif

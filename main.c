@@ -138,6 +138,9 @@ int main(){
         else if(strcmp(command, "STOCK") == 0){
     process_stock(&store);
 }
+        else if(strcmp(command, "ROBBERY") == 0){
+    process_robbery(&store);
+}
         // 根據指令呼叫對應函式
 
     }

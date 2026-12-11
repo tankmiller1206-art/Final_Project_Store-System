@@ -290,6 +290,7 @@ void init_store(Store *store){
     store ->next_batch_id =1;
     store ->promotion.active=0;
     store ->cart_head = NULL;
+    store->robbery_loss = 0;
 }
 
 Cart *create_cart(Store *store, char *cart_id){
@@ -527,5 +528,73 @@ int process_stock(Store *store){
     printf("Total Stock Units: %d\n", total_stock);
     printf("====================================\n");
 
+    return 1;
+}
+
+int process_robbery(Store *store){
+    if(store == NULL){
+        return -1;
+    }
+    // 記錄目前價值最高的 Batch
+    int max_value = -1;
+    Product *target_product = NULL;
+    Batch *target_batch = NULL;
+    Batch *target_prev = NULL;
+    // 遍歷所有 Product
+    Product *p = store->product_head;
+    while(p != NULL){
+        Batch *b = p->batch_head;
+        Batch *prev = NULL;
+        // 遍歷目前 Product 的所有 Batch
+        while(b != NULL){
+            int value = b->quantity * b->unit_cost;
+            // 找到價值更高的 Batch
+            if(value > max_value){
+                max_value = value;
+                target_product = p;
+                target_batch = b;
+                target_prev = prev;
+            }
+            prev = b;
+            b = b->next;
+        }
+        p = p->next;
+    }
+    // 沒有任何 Batch，代表沒有庫存可以搶
+    if(target_batch == NULL){
+        printf("ERR NO_STOCK\n");
+        return 0;
+    }
+    // 保存被搶 Batch 的資料
+    int stolen_id = target_batch->batch_id;
+    int stolen_quantity = target_batch->quantity;
+    int stolen_unit_cost = target_batch->unit_cost;
+    int stolen_value = max_value;
+    // 從 Linked List 移除 Batch
+    if(target_prev == NULL){
+        // 被搶的是第一個 Batch
+        target_product->batch_head = target_batch->next;
+    }else{
+        // 被搶的是中間或最後一個 Batch
+        target_prev->next = target_batch->next;
+    }
+    // 如果被搶的是最後一個 Batch，更新 tail
+    if(target_product->batch_tail == target_batch){
+        target_product->batch_tail = target_prev;
+    }
+    // 釋放記憶體
+    free(target_batch);
+    // 累計損失
+    store->robbery_loss += stolen_value;
+    // 輸出搶劫結果
+    printf("***** We've Been Robbed!!! *****\n");
+    printf("Stolen Product: %s (%s)\n",
+        target_product->id,
+        target_product->name);
+    printf("Stolen Batch ID: %d\n", stolen_id);
+    printf("Quantity: %d\n", stolen_quantity);
+    printf("Unit Cost: %d\n", stolen_unit_cost);
+    printf("Loss: %d\n", stolen_value);
+    printf("Total Robbery Loss: %d\n", store->robbery_loss);
     return 1;
 }

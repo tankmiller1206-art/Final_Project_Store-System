@@ -59,6 +59,7 @@ typedef struct Store {
     int cogs;
     int gift_cost;
     int next_batch_id;
+    int robbery_loss;
 } Store;
 int add_batch(Product *product, int batch_id,
     int quantity, int unit_cost);
@@ -95,4 +96,5 @@ int process_save(Store *store, char *filename);
 int process_load(Store *store, char *filename);
 
 int process_stock(Store *store);
+int process_robbery(Store *store);
 #endif
